@@ -1,0 +1,29 @@
+[build-system]
+requires      = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project]
+name = "stop"
+version = "0.1.0"
+description = "A lightweight CLI tool to monitor SLURM cluster."
+readme = "README.md"
+authors = [{ name = "Hossein Ghorbanfekr", email = "hgh.comphys@gmail.com" }]
+license = {text = "MIT"}
+keywords = ["SLURM", "GPU", "HPC"]
+dependencies = [
+	'plotext>=5.2.8',
+	'psutil>=5.9.8',
+]
+requires-python = ">=3.8"
+
+[project.optional-dependencies]
+dev = ["pytest", "pyright", "black", "isort"]
+
+[project.urls]
+Homepage = "https://github.com/hghcomphys/slurm-monitoring-tool" 
+
+[project.scripts]
+stop = "stop.cli:main"
