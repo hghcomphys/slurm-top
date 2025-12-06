@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [project]
-name = "stop"
+name = "slurm-top"
 version = "0.1.0"
 description = "A lightweight CLI tool to monitor SLURM cluster."
 readme = "README.md"
@@ -23,7 +23,7 @@ requires-python = ">=3.8"
 dev = ["pytest", "pyright", "black", "isort"]
 
 [project.urls]
-Homepage = "https://github.com/hghcomphys/slurm-monitoring-tool" 
+Homepage = "https://github.com/hghcomphys/slurm-top" 
 
 [project.scripts]
 stop = "stop.cli:main"

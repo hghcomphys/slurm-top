@@ -28,7 +28,7 @@ def plot(metrics: Tuple) -> None:
             [33.33 * node.gpu_alloc / node.gpu_total for node in node_metrics],
             [33.33 * node.mem_alloc / node.mem_total for node in node_metrics],
         ],
-        width=100,
+        width=90,
         title="Node State and CPU/GPU/MEM Allocation",
         # labels=["CPU", "GPU", "MEM"],
     )
