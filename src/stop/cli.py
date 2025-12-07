@@ -1,12 +1,12 @@
-from stop.node import collect_node_metrics
-from stop.partition import collect_parition_metrics
+from stop.node import NodeMetrics
+from stop.partition import PartitionMetrics
 from stop.plot import plot
 
 
 def main():
 
-    node_metrics = collect_node_metrics()
-    partition_metrics = collect_parition_metrics()
+    node_metrics = NodeMetrics.collect()
+    partition_metrics = PartitionMetrics.collect()
     plot(metrics=(node_metrics, partition_metrics))
 
 
