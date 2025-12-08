@@ -31,8 +31,8 @@ class NodeMetrics:
                 "--noheader",
                 "--Format",
                 "nodelist:15,statelong:12"
-                ",cpusstate:.14,allocmem:.10,memory:.10"
-                ",gresused:.25,gres:.25",
+                ",cpusstate:.14,allocmem:.10,memory:.15"
+                ",gresused:.30,gres:.30",
                 "--Node",
             ),
         )
@@ -84,11 +84,3 @@ class NodeMetrics:
                 )
             )
         return tuple(nodes)
-
-    @classmethod
-    def sum_all_nodes(
-        cls,
-        node_metric_name: str,
-        metrics: Tuple[NodeMetrics, ...],
-    ) -> int:
-        return sum(getattr(m, node_metric_name) for m in metrics)

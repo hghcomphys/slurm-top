@@ -4,26 +4,65 @@ import plotext as plt
 
 from stop.node import NodeMetrics
 from stop.partition import PartitionMetrics
+from stop.user import UserMetrics
 
 
 def plot(metrics: Tuple) -> None:
     plt.clt()
     plt.cld()
     # plt.theme("matrix")
-    node_metrics, partition_metrics = metrics
+    node_metrics, partition_metrics, user_metrics = metrics
     plot_node(metrics=node_metrics)
     plot_partition(metrics=partition_metrics, filter_unused_partitions=True)
+    plot_user(metrics=user_metrics, nodes=node_metrics)
+
+
+def plot_user(
+    metrics: Tuple[UserMetrics, ...],
+    nodes: Tuple[NodeMetrics, ...],
+) -> None:
+    labels = [
+        f"{user.name:<10}"
+        f" ( "
+        f"cpu: {user.cpu_alloc:<4}"
+        f" | mem: {user.mem_alloc:<4}"
+        ")"
+        for user in metrics
+    ]
+    total_cpu = sum_all("cpu_total", nodes)
+    total_mem = sum_all("mem_total", nodes) // 1024
+    values = [
+        [50.0 * user.cpu_alloc / total_cpu for user in metrics],
+        [50.0 * user.mem_alloc / total_mem for user in metrics],
+    ]
+    plt.simple_stacked_bar(
+        labels,
+        values,
+        width=100,
+        title="User CPU/MEM Allocation",
+        # labels=["CPU", "MEM"],
+    )
+    plt.show()
+    print()
+    # print(
+    #     f"{'Total':<10}"
+    #     f" ( "
+    #     f"{sum_all('cpu_alloc', metrics):<4}/{total_cpu:<4}"
+    #     f" | mem: {sum_all('mem_alloc', metrics):<4}/{total_mem:<4}"
+    #     ")"
+    # )
 
 
 def plot_node(
     metrics: Tuple[NodeMetrics, ...],
     filter_unused_nodes: bool = False,
 ) -> None:
-    node_len = max(len(n.name) for n in metrics)
+    node_name_len = max(len(n.name) for n in metrics)
+    node_state_len = max(len(n.state) for n in metrics)
     labels = [
-        f"{node.name:<{node_len}}"
+        f"{node.name:<{node_name_len}}"
         f" ( "
-        f"{node.state:<8}"
+        f"{node.state:<{node_state_len}} "
         f"|{node.cpu_alloc:4}/{node.cpu_total:<4}"
         f"|{node.gpu_alloc:4}/{node.gpu_total:<4}"
         f"|{node.mem_alloc//1024:4}"
@@ -41,15 +80,15 @@ def plot_node(
     plt.simple_stacked_bar(
         labels,
         values,
-        width=90,
+        width=100,
         title="Node State and CPU/GPU/MEM Allocation",
         # labels=["CPU", "GPU", "MEM"],
     )
     plt.show()
     print(
-        f"{'Total':>{node_len}}"
+        f"{'Total':>{node_name_len}}"
         " ( "
-        f"{' ':<8}"
+        f"{' ':<{node_state_len}} "
         f"|{sum_all('cpu_alloc', metrics):4}"
         f"/{sum_all('cpu_total', metrics):<4}"
         f"|{sum_all('gpu_alloc', metrics):4}"
