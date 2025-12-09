@@ -73,14 +73,13 @@ class PartitionMetrics:
                 queued,
                 failed,
                 completed,
-                tuple(users_per_partition[user]),
+                tuple(users_per_partition[name]),
             )
-            for name, running, queued, failed, completed, user in zip(
+            for name, running, queued, failed, completed in zip(
                 partitions,
                 running_jobs,
                 queued_jobs,
                 failed_jobs,
                 completed_jobs,
-                users_per_partition,
             )
         )
