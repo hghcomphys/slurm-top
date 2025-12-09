@@ -1,7 +1,8 @@
 from dataclasses import dataclass
-from gc import freeze
+from typing import Tuple
 
 from stop.job import JobMetrics
+from stop.slurm import SlurmAPI
 
 
 @dataclass(frozen=True)
@@ -9,7 +10,8 @@ class UserMetrics:
     name: str
     cpu_alloc: int
     mem_alloc: int
-    tres_alloc: str
+    gpu_alloc: int
+    num_jobs: int
 
     @classmethod
     def collect(cls):
@@ -17,21 +19,18 @@ class UserMetrics:
         users_name = sorted(set(job.user for job in jobs))
         users_cpu = {user: 0 for user in users_name}
         users_mem = {user: 0 for user in users_name}
-        users_tres = {user: "" for user in users_name}
+        users_job = {user: 0 for user in users_name}
+        users_gpu = {user: 0 for user in users_name}
         for job in jobs:
-            users_cpu[job.user] += int(job.cpu_alloc)
-            users_mem[job.user] += int(job.mem_alloc[:-1])
-            if job.tres_alloc.startswith("gpu"):
-                users_tres[job.user] = ", ".join(
-                    [
-                        item
-                        for item in (
-                            users_tres[job.user],
-                            job.tres_alloc,
-                        )
-                        if item
-                    ]
-                )
+            if not job.state == "RUNNING":
+                continue
+            mem_alloc_per_job, cpu_alloc_per_job, gpu_alloc_per_job = (
+                cls.get_user_allocations(job.job_id)
+            )
+            users_job[job.user] += 1
+            users_mem[job.user] += mem_alloc_per_job
+            users_cpu[job.user] += cpu_alloc_per_job
+            users_gpu[job.user] += gpu_alloc_per_job
 
         users = []
         for user in users_name:
@@ -40,7 +39,24 @@ class UserMetrics:
                     name=user,
                     cpu_alloc=users_cpu[user],
                     mem_alloc=users_mem[user],
-                    tres_alloc=users_tres[user],
+                    gpu_alloc=users_gpu[user],
+                    num_jobs=users_job[user],
                 )
             )
         return tuple(users)
+
+    @classmethod
+    def get_user_allocations(cls, job_id: str) -> Tuple[int, ...]:
+
+        response = SlurmAPI.scontrol(args=("show", "job", job_id))
+        mem_alloc, cpu_alloc, gpu_alloc = 0, 0, 0
+        for line in response:
+            if "TRES=":
+                splits = line.split(",")
+                if "mem=" in line:
+                    mem_alloc = int(splits[1].split("=")[-1][:-1])
+                if "cpu=" in line:
+                    cpu_alloc = int(splits[0].split("=")[-1])
+                if "gres/gpu=" in line:
+                    gpu_alloc = int(splits[-1].split("=")[-1])
+        return mem_alloc, cpu_alloc, gpu_alloc

@@ -10,6 +10,24 @@ from typing import Tuple
 
 from stop.slurm import SlurmAPI
 
+UNAVAILABLE_NODE_STATES = (
+    "DOWN",
+    "DRAIN",
+    "DRAINING",
+    "DRAINED",
+    "FAIL",
+    "FAILURE",
+    "REBOOT",
+    "MAINT",
+    "MAINTENANCE",
+    "POWER_DOWN",
+    "POWERING_DOWN",
+    "POWER_UP",
+    "POWERING_UP",
+    "UNKNOWN",
+    "COMPLETING",
+)
+
 
 @dataclass(frozen=True)
 class NodeMetrics:

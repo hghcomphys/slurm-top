@@ -30,3 +30,7 @@ class SlurmAPI:
     @classmethod
     def squeue(cls, args: Tuple[str, ...]) -> Tuple[str, ...]:
         return cls.run("squeue", args)
+
+    @classmethod
+    def scontrol(cls, args: Tuple[str, ...]) -> Tuple[str, ...]:
+        return cls.run("scontrol", args)

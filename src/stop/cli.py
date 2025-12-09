@@ -1,5 +1,3 @@
-from stop import job
-from stop.job import JobMetrics
 from stop.node import NodeMetrics
 from stop.partition import PartitionMetrics
 from stop.plot import plot
