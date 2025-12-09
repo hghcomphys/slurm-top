@@ -14,13 +14,14 @@ def plot(metrics: Tuple) -> None:
     node_metrics, partition_metrics, user_metrics = metrics
     plot_nodes(metrics=node_metrics)
     plot_partitions(metrics=partition_metrics, filter_unused_partitions=True)
-    plot_users(metrics=user_metrics, nodes=node_metrics)
+    plot_users(metrics=user_metrics, nodes=node_metrics, top_users=20)
     print()
 
 
 def plot_users(
     metrics: Tuple[UserMetrics, ...],
     nodes: Tuple[NodeMetrics, ...],
+    top_users: int = -1,
 ) -> None:
     labels = [
         f"{user.name:<10}"
@@ -40,6 +41,8 @@ def plot_users(
         [33.33 * user.cpu_alloc / total_cpu for user in metrics],
         [33.33 * user.gpu_alloc / total_gpu for user in metrics],
     ]
+    if top_users > 0:
+        labels, values = filter_least_used(labels, values, top_users)
     plt.simple_stacked_bar(
         labels,
         values,
@@ -48,13 +51,6 @@ def plot_users(
         # labels=["CPU", "MEM"],
     )
     plt.show()
-    # print(
-    #     f"{'Total':<10}"
-    #     f" ( "
-    #     f"{sum_all('cpu_alloc', metrics):<4}/{total_cpu:<4}"
-    #     f" | mem: {sum_all('mem_alloc', metrics):<4}/{total_mem:<4}"
-    #     ")"
-    # )
 
 
 def plot_nodes(
@@ -82,7 +78,7 @@ def plot_nodes(
         [33.33 * node.gpu_alloc / node.gpu_total for node in metrics],
     ]
     if filter_unused_nodes:
-        labels, values = filter_zeros(labels, values)
+        labels, values = filter_unused(labels, values)
     plt.simple_stacked_bar(
         labels,
         values,
@@ -136,7 +132,7 @@ def plot_partitions(
         [parition.completed_jobs for parition in metrics],
     ]
     if filter_unused_partitions:
-        labels, values = filter_zeros(labels, values)
+        labels, values = filter_unused(labels, values)
     plt.simple_stacked_bar(
         labels,
         values,
@@ -166,7 +162,10 @@ def sum_all(
     return sum(getattr(m, metric_name) for m in metrics)
 
 
-def filter_zeros(labels: List[str], values: List[List[float]]) -> Tuple:
+def filter_unused(
+    labels: List[str],
+    values: List[List[float]],
+) -> Tuple:
     usage = {label: 0.0 for label in labels}
     for values_per_stack in values:
         for label, value in zip(labels, values_per_stack):
@@ -174,6 +173,31 @@ def filter_zeros(labels: List[str], values: List[List[float]]) -> Tuple:
     filtered_labels = [label for label in usage if usage[label] > 0]
     filtered_values = [
         [value for value, label in zip(values_per_stack, usage) if usage[label] > 0]
+        for values_per_stack in values
+    ]
+    return filtered_labels, filtered_values
+
+
+def filter_least_used(
+    labels: List[str],
+    values: List[List[float]],
+    keep_top: int,
+) -> Tuple:
+    usage = {label: 0.0 for label in labels}
+    for values_per_stack in values:
+        for label, value in zip(labels, values_per_stack):
+            usage[label] += value
+    try:
+        threshold = sorted([v for v in usage.values()], reverse=True)[keep_top]
+    except IndexError:
+        threshold = 0
+    filtered_labels = [label for label in usage if usage[label] > threshold]
+    filtered_values = [
+        [
+            value
+            for value, label in zip(values_per_stack, usage)
+            if usage[label] > threshold
+        ]
         for values_per_stack in values
     ]
     return filtered_labels, filtered_values
