@@ -5,6 +5,8 @@ from typing import Tuple
 
 from stop.slurm import SlurmAPI
 
+JOB_STATE_RUNNING = "RUNNING"
+
 
 @dataclass(frozen=True)
 class JobMetrics:
@@ -17,10 +19,10 @@ class JobMetrics:
     tres_alloc: str
 
     @classmethod
-    def collect(cls) -> Tuple[JobMetrics, ...]:
+    def collect(cls, slurm: SlurmAPI) -> Tuple[JobMetrics, ...]:
 
         jobs = []
-        response = SlurmAPI.squeue(
+        response = slurm.squeue(
             args=(
                 "--noheader",
                 "--format",

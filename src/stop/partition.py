@@ -6,6 +6,14 @@ from typing import Dict, Literal, Tuple
 
 from stop.slurm import SlurmAPI
 
+JOB_STATUS_QUERY = Literal[
+    "RUNNING",
+    "PENDING",
+    "FAILED",
+    "COMPLETED",
+    "SUSPENDED",
+]
+
 
 @dataclass(frozen=True)
 class PartitionMetrics:
@@ -14,11 +22,43 @@ class PartitionMetrics:
     queued_jobs: int
     failed_jobs: int
     completed_jobs: int
+    suspended_jobs: int
     users: Tuple[str, ...]
 
     @classmethod
-    def get_partitions(cls) -> Tuple[str, ...]:
-        response = SlurmAPI.sinfo(
+    def collect(cls, slurm: SlurmAPI) -> Tuple[PartitionMetrics, ...]:
+
+        partitions = cls.get_partitions(slurm)
+        running_jobs = cls.get_jobs_status(slurm, "RUNNING", partitions)
+        queued_jobs = cls.get_jobs_status(slurm, "PENDING", partitions)
+        failed_jobs = cls.get_jobs_status(slurm, "FAILED", partitions)
+        completed_jobs = cls.get_jobs_status(slurm, "COMPLETED", partitions)
+        suspended_jobs = cls.get_jobs_status(slurm, "SUSPENDED", partitions)
+        users_per_partition = cls.get_users(slurm)
+
+        return tuple(
+            PartitionMetrics(
+                name,
+                running,
+                queued,
+                failed,
+                completed,
+                suspended,
+                tuple(users_per_partition[name]),
+            )
+            for name, running, queued, failed, completed, suspended in zip(
+                partitions,
+                running_jobs,
+                queued_jobs,
+                failed_jobs,
+                completed_jobs,
+                suspended_jobs,
+            )
+        )
+
+    @classmethod
+    def get_partitions(cls, slurm: SlurmAPI) -> Tuple[str, ...]:
+        response = slurm.sinfo(
             args=(
                 "--noheader",
                 "--Format",
@@ -30,10 +70,11 @@ class PartitionMetrics:
     @classmethod
     def get_jobs_status(
         cls,
-        query: Literal["running", "pending", "failed", "completed"],
+        slurm: SlurmAPI,
+        query: JOB_STATUS_QUERY,
         partitions: Tuple[str, ...],
     ) -> Tuple[int, ...]:
-        response = SlurmAPI.squeue(
+        response = slurm.squeue(
             args=(
                 "--noheader",
                 "--states",
@@ -48,38 +89,10 @@ class PartitionMetrics:
         return tuple(status.values())
 
     @classmethod
-    def get_users(cls) -> Dict:
+    def get_users(cls, slurm: SlurmAPI) -> Dict:
         users = defaultdict(set)
-        response = SlurmAPI.squeue(args=("-h", "-o", "%30P %20u"))
+        response = slurm.squeue(args=("-h", "-o", "%30P %20u"))
         for line in response:
             partition, user = line.split()
             users[partition].add(user)
         return users
-
-    @classmethod
-    def collect(cls) -> Tuple[PartitionMetrics, ...]:
-
-        partitions = cls.get_partitions()
-        running_jobs = cls.get_jobs_status("running", partitions)
-        queued_jobs = cls.get_jobs_status("pending", partitions)
-        failed_jobs = cls.get_jobs_status("failed", partitions)
-        completed_jobs = cls.get_jobs_status("completed", partitions)
-        users_per_partition = cls.get_users()
-
-        return tuple(
-            PartitionMetrics(
-                name,
-                running,
-                queued,
-                failed,
-                completed,
-                tuple(users_per_partition[name]),
-            )
-            for name, running, queued, failed, completed in zip(
-                partitions,
-                running_jobs,
-                queued_jobs,
-                failed_jobs,
-                completed_jobs,
-            )
-        )

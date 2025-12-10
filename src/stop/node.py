@@ -1,5 +1,5 @@
 """
-Originally written by Guy Driesen (2023).
+This script was originally written by Guy Driesen (2023).
 Modified by Hossein Ghorabnfekr (2025).
 """
 
@@ -41,10 +41,10 @@ class NodeMetrics:
     gpu_total: int
 
     @classmethod
-    def collect(cls) -> Tuple[NodeMetrics, ...]:
+    def collect(cls, slurm: SlurmAPI) -> Tuple[NodeMetrics, ...]:
 
         nodes = []
-        response = SlurmAPI.sinfo(
+        response = slurm.sinfo(
             args=(
                 "--noheader",
                 "--Format",
@@ -59,7 +59,6 @@ class NodeMetrics:
             cpu_alloc, _, _, cpu_total = cpu.split("/")
             gres_used_parts = gres_used.split(",")
             gres_total_parts = gres_total.split(",")
-
             gpu_alloc = 0
             for gres_used_part in gres_used_parts:
                 if gres_used_part.startswith("gpu:"):
@@ -70,7 +69,6 @@ class NodeMetrics:
                         if gpu_part.isdigit():
                             gpu_alloc += int(gpu_part)
                             break
-
             gpu_total = 0
             for gres_total_part in gres_total_parts:
                 if gres_total_part.startswith("gpu:"):
@@ -81,7 +79,6 @@ class NodeMetrics:
                         if gpu_part.isdigit():
                             gpu_total += int(gpu_part)
                             break
-
             skip = False
             for node in nodes:
                 if node.name == name:

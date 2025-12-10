@@ -1,15 +1,16 @@
 from stop.node import NodeMetrics
 from stop.partition import PartitionMetrics
-from stop.plot import plot
+from stop.plot import TUIDashboard
+from stop.slurm import SlurmAPI
 from stop.user import UserMetrics
 
 
 def main():
-
-    node_metrics = NodeMetrics.collect()
-    partition_metrics = PartitionMetrics.collect()
-    user_metrics = UserMetrics.collect()
-    plot(metrics=(node_metrics, partition_metrics, user_metrics))
+    slurm = SlurmAPI()
+    node_metrics = NodeMetrics.collect(slurm)
+    partition_metrics = PartitionMetrics.collect(slurm)
+    user_metrics = UserMetrics.collect(slurm)
+    TUIDashboard.plot(metrics=(node_metrics, partition_metrics, user_metrics))
 
 
 if __name__ == "__main__":
