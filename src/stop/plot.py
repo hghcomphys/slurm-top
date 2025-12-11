@@ -30,7 +30,7 @@ class TUIDashboard:
         labels = [
             f"{user.name:<10}"
             f" ( "
-            f"cost: {user.billing:<3}"
+            f"bill: {user.billing:<3}"
             f" | job: {user.num_jobs:<3}"
             f" | {user.mem_alloc:<4}"
             f" | {user.cpu_alloc:<4}"
@@ -52,8 +52,9 @@ class TUIDashboard:
             labels,
             values,
             width=100,
-            title="Top User MEM/CPU/GPU Allocations",
-            # labels=["CPU", "MEM"],
+            title=f"SLURM Top {top_users if top_users > 0 else ''} Users MEM/CPU/GPU Allocations",
+            # labels=["MEM", "CPU", "GPU"],
+            # marker="|",
         )
         plt.show()
 
@@ -89,8 +90,9 @@ class TUIDashboard:
             labels,
             values,
             width=100,
-            title="Node State and MEM/CPU/GPU Allocations",
-            # labels=["CPU", "GPU", "MEM"],
+            title="SLURM Node State and MEM/CPU/GPU Allocations",
+            # labels=["MEM", "CPU", "GPU"],
+            # marker="|",
         )
         plt.show()
         available_nodes = len(
@@ -146,8 +148,9 @@ class TUIDashboard:
             labels,
             values,
             width=100,
-            title="Partition Running/Queued/Failed/Suspended/Completed Jobs",
-            # labels=["Running", "Queued", "Failed", "Completed"],
+            title="SLURM Partition Running/Queued/Failed/Suspended/Completed Jobs",
+            # labels=["Running", "Queued", "Failed", "Suspended", "Completed"],
+            # marker="|",
         )
         plt.show()
         all_users = set()

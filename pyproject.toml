@@ -8,7 +8,7 @@ where = ["src"]
 [project]
 name = "slurm-top"
 version = "0.1.0"
-description = "A lightweight CLI tool to monitor SLURM cluster."
+description = "A basic CLI tool to monitor SLURM cluster."
 readme = "README.md"
 authors = [{ name = "Hossein Ghorbanfekr", email = "hgh.comphys@gmail.com" }]
 license = {text = "MIT"}

@@ -19,7 +19,7 @@ class SlurmAPI:
         except FileNotFoundError:
             print(
                 f"SLURM command '{cmd}' cannot be found."
-                " Please ensure SLURM API commands are accessible."
+                " Please ensure SLURM API commands are accessible on host machine."
             )
             sys.exit(1)
 
