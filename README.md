@@ -1,7 +1,7 @@
 # SLURM top 
 
-SLURM-top, in short `stop`, is a simple Python command-line tool for viewing the status of a SLURM cluster.
-<!-- It provides a dashboard showing nodes, jobs, users, partitions, and overall cluster utilization. -->
+SLURM-top, in short `stop`, is a basic Python command-line tool for viewing the status of a SLURM cluster.
+It provides a dashboard showing nodes, jobs, users, partitions, and overall cluster utilization.
 
 
 <!-- ## **Features** -->
@@ -11,6 +11,10 @@ SLURM-top, in short `stop`, is a simple Python command-line tool for viewing the
 <!-- * Fast and clean terminal interface -->
 <!-- * Configurable refresh interval and output style -->
 <!-- * Optional `.slurmtoprc` config file for customization -->
+
+## Requirements
+
+* SLURM commands must be available in `PATH` (`sinfo`, `squeue`, etc.)
 
 
 ## Installation
@@ -24,7 +28,7 @@ To uninstall, run
 pip uninstall slurm-top
 ```
 
-## Usage
+## Example
 
 ```bash
 stop
@@ -40,10 +44,6 @@ stop
 <!-- | `slurm-top top`    | Show live SLURM cluster status dashboard | -->
 <!-- | `slurm-top --help` | Show usage and available options         | -->
 <!---->
-
-## Requirements
-
-* SLURM command-line tools available in `PATH` (`sinfo`, `squeue`, etc.)
 
 
 ## License
