@@ -14,7 +14,7 @@ authors = [{ name = "Hossein Ghorbanfekr", email = "hgh.comphys@gmail.com" }]
 license = {text = "MIT"}
 keywords = ["SLURM", "GPU", "HPC"]
 dependencies = [
-	'plotext>=5.2.8',
+	'textual>=6.2.1',
 	'psutil>=5.9.8',
 ]
 requires-python = ">=3.8"
